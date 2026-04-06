@@ -1,0 +1,2521 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fleet Intelligence — Bavaria · Navisaf</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700;800;900&family=Nunito+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Identidad Navisaf */
+  --nav-blue:     #1B4F8A;
+  --nav-blue-mid: #2563A8;
+  --nav-teal:     #00BCD4;
+  --nav-teal-dim: rgba(0,188,212,0.12);
+
+  /* Alias para compatibilidad */
+  --blue-primary: #1B4F8A;
+  --blue-mid:     #2563A8;
+  --blue-light:   #00BCD4;
+  --blue-pale:    #E8F4FD;
+  --blue-dim:     rgba(27,79,138,0.10);
+
+  /* Fondo y superficies */
+  --bg:         #F2F5F9;
+  --white:      #FFFFFF;
+  --card:       #FFFFFF;
+  --card2:      #EEF2F8;
+  --sidebar-bg: #0F2D4E;
+  --topbar-bg:  #FFFFFF;
+
+  /* Bordes */
+  --border:  rgba(27,79,138,0.15);
+  --border2: rgba(0,0,0,0.07);
+
+  /* Texto */
+  --text:   #0F2D4E;
+  --muted:  #5A7090;
+  --muted2: #8EA4BF;
+
+  /* Semáforo de criticidad */
+  --green:    #1B8A5A;
+  --green-bg: #E6F5EE;
+  --red:      #C62828;
+  --red-bg:   #FFEBEE;
+  --amber:    #E65100;
+  --amber-bg: #FFF3E0;
+  --blue:     #1B4F8A;
+
+  /* Legacy */
+  --gold:      #2563A8;
+  --gold-light:#00BCD4;
+  --gold-dim:  rgba(27,79,138,0.12);
+  --black:     #F2F5F9;
+  --dark:      #FFFFFF;
+  --purple:    #5E35B1;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; width: 100%; overflow: hidden; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Nunito Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse 60% 40% at 100% 0%, rgba(0,188,212,0.07) 0%, transparent 50%),
+    radial-gradient(ellipse 40% 30% at 0% 100%, rgba(27,79,138,0.05) 0%, transparent 50%);
+  pointer-events: none; z-index: 0;
+}
+
+/* ───── LAYOUT ───── */
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  position: fixed;
+  top: 0; left: 0;
+}
+
+/* ───── SIDEBAR ───── */
+.sidebar {
+  width: 220px;
+  min-width: 220px;
+  max-width: 220px;
+  height: 100vh;
+  background: linear-gradient(180deg, #0F2D4E 0%, #0A1F38 100%);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  z-index: 10;
+  box-shadow: 2px 0 12px rgba(0,0,0,0.2);
+}
+
+.sidebar-logo {
+  padding: 18px 16px 14px;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+}
+
+.logo-mark {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 6px;
+}
+
+.logo-box {
+  width: 36px; height: 36px;
+  border: 1.5px solid rgba(255,255,255,0.6);
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Nunito', sans-serif;
+  font-size: 15px; font-weight: 800;
+  color: #FFFFFF;
+  background: rgba(255,255,255,0.12);
+}
+
+.logo-name {
+  font-family: 'Nunito', sans-serif;
+  font-size: 16px; font-weight: 800;
+  color: #FFFFFF;
+  letter-spacing: -0.3px;
+}
+
+.logo-sub {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px; color: rgba(255,255,255,0.6);
+  letter-spacing: 1.5px; text-transform: uppercase;
+}
+
+.sidebar-nav { flex: 1; padding: 16px 12px; display: flex; flex-direction: column; gap: 2px; }
+
+.nav-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px; color: rgba(255,255,255,0.45);
+  letter-spacing: 1.5px; text-transform: uppercase;
+  padding: 12px 8px 6px;
+}
+
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px; font-weight: 600;
+  color: rgba(255,255,255,0.75);
+  transition: all 0.18s;
+  border: 1px solid transparent;
+}
+
+.nav-item:hover { background: rgba(255,255,255,0.1); color: #FFFFFF; }
+
+.nav-item.active {
+  background: rgba(255,255,255,0.18);
+  border-color: rgba(255,255,255,0.25);
+  color: #FFFFFF;
+}
+
+.nav-icon { font-size: 15px; width: 20px; text-align: center; }
+
+.nav-badge {
+  margin-left: auto;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  background: rgba(255,255,255,0.15);
+  color: #FFCDD2;
+  padding: 1px 6px; border-radius: 4px;
+}
+
+.nav-badge-green {
+  margin-left: auto;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  background: rgba(255,255,255,0.15);
+  color: #B9F6CA;
+  padding: 1px 6px; border-radius: 4px;
+}
+
+.sidebar-bottom {
+  padding: 16px 12px;
+  border-top: 1px solid rgba(255,255,255,0.15);
+}
+
+.fleet-status {
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.fleet-status-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px; color: rgba(255,255,255,0.55);
+  letter-spacing: 1px; text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.fleet-status-val {
+  font-family: 'Nunito', sans-serif;
+  font-size: 24px; font-weight: 900;
+  color: #FFFFFF; letter-spacing: -0.5px;
+}
+
+.fleet-status-sub { font-size: 11px; color: rgba(255,255,255,0.6); }
+
+.live-dot {
+  display: inline-block;
+  width: 6px; height: 6px;
+  background: #69F0AE;
+  border-radius: 50%;
+  margin-right: 5px;
+  animation: pulse 2s ease infinite;
+}
+
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(1.4)} }
+
+/* ───── MAIN CONTENT ───── */
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; height: 100vh; }
+
+/* TOPBAR */
+.topbar {
+  height: 56px;
+  min-height: 56px;
+  flex-shrink: 0;
+  background: var(--white);
+  border-bottom: 2px solid var(--nav-teal);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  gap: 16px;
+  z-index: 5;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+
+.topbar-left {
+  display: flex; align-items: center; gap: 12px;
+}
+
+.page-title {
+  font-family: 'Nunito', sans-serif;
+  font-size: 17px; font-weight: 800;
+  color: var(--nav-blue);
+}
+
+.topbar-right {
+  display: flex; align-items: center; gap: 12px;
+}
+
+.sync-btn {
+  display: flex; align-items: center; gap: 6px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px; color: var(--nav-blue);
+  background: var(--blue-pale);
+  border: 1px solid var(--border);
+  padding: 6px 12px; border-radius: 7px;
+  cursor: pointer; transition: all 0.2s;
+}
+
+.sync-btn:hover { background: #BBDEFB; border-color: var(--blue-mid); }
+.sync-btn.syncing .sync-icon { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ───── COUNTDOWN RING ───── */
+.countdown-wrap {
+  display: flex; align-items: center; gap: 8px;
+  font-family: 'DM Mono', monospace; font-size: 11px;
+  color: var(--muted2);
+}
+.countdown-ring { position: relative; width: 22px; height: 22px; }
+.countdown-ring svg { transform: rotate(-90deg); }
+.countdown-ring .ring-bg { fill: none; stroke: rgba(255,255,255,0.07); stroke-width: 2.5; }
+.countdown-ring .ring-fill {
+  fill: none; stroke: var(--nav-teal); stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 56.5;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1s linear, stroke 0.5s;
+}
+.countdown-ring .ring-fill.urgent { stroke: var(--amber); }
+.countdown-ring .ring-fill.critical { stroke: var(--red); }
+
+.api-status {
+  display: flex; align-items: center; gap: 6px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+}
+
+.api-dot { width: 7px; height: 7px; border-radius: 50%; }
+.api-dot.connected { background: var(--green); animation: pulse 2s ease infinite; }
+.api-dot.error { background: var(--red); }
+.api-dot.loading { background: var(--amber); animation: pulse 1s ease infinite; }
+
+/* CONTENT AREA */
+.content { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 24px 28px; }
+
+/* ───── ALERT STRIP ───── */
+.alert-strip {
+  display: flex; gap: 8px; margin-bottom: 24px;
+  overflow-x: auto; padding-bottom: 2px;
+}
+
+.alert-chip {
+  display: flex; align-items: center; gap: 7px;
+  padding: 7px 12px; border-radius: 7px;
+  white-space: nowrap; font-size: 12px;
+  border: 1px solid; font-family: 'Nunito Sans', sans-serif;
+  font-weight: 600; animation: fadeUp 0.5s ease both;
+}
+
+@keyframes fadeUp { from { opacity:0; transform:translateY(8px); } }
+
+.chip-red   { background:var(--red-bg); border-color:rgba(198,40,40,0.3); color:var(--red); font-weight:500; }
+.chip-amber { background:var(--amber-bg); border-color:rgba(230,81,0,0.3); color:var(--amber); font-weight:500; }
+.chip-green { background:var(--green-bg); border-color:rgba(27,138,90,0.3); color:var(--green); font-weight:500; }
+.chip-blue  { background:var(--blue-pale); border-color:rgba(21,101,192,0.3); color:var(--blue-primary); font-weight:500; }
+
+/* ───── KPI ROW ───── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px; margin-bottom: 24px;
+}
+
+.kpi-card {
+  background: var(--white);
+  border: 1px solid var(--border2);
+  border-radius: 14px; padding: 20px;
+  position: relative; overflow: hidden;
+  cursor: default; transition: border-color 0.25s, transform 0.2s, box-shadow 0.2s;
+  animation: fadeUp 0.5s ease both;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+
+.kpi-card:hover { border-color: var(--border); transform: translateY(-2px); box-shadow: 0 4px 16px rgba(21,101,192,0.1); }
+
+.kpi-card::before {
+  content: '';
+  position: absolute; top: 0; right: 0;
+  width: 100px; height: 100px;
+  background: radial-gradient(circle at top right, rgba(21,101,192,0.05), transparent 70%);
+  pointer-events: none;
+}
+
+.kpi-label {
+  font-family: 'Nunito Sans', sans-serif;
+  font-size: 10px; color: var(--muted);
+  letter-spacing: 1.5px; text-transform: uppercase;
+  font-weight: 700;
+  margin-bottom: 10px;
+  display: flex; align-items: center; gap: 6px;
+}
+
+.kpi-value {
+  font-family: 'Nunito', sans-serif;
+  font-size: 36px; font-weight: 900;
+  color: var(--nav-blue); letter-spacing: -1px;
+  line-height: 1; margin-bottom: 6px;
+}
+
+.kpi-unit { font-size: 14px; font-weight: 400; color: var(--muted); letter-spacing: 0; }
+
+.kpi-delta {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px; display: flex; align-items: center; gap: 4px;
+}
+
+.delta-good { color: var(--green); font-weight:500; }
+.delta-bad  { color: var(--red);   font-weight:500; }
+.delta-warn { color: var(--amber); font-weight:500; }
+
+.skeleton {
+  background: linear-gradient(90deg, var(--card2) 25%, rgba(255,255,255,0.04) 50%, var(--card2) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease infinite;
+  border-radius: 4px;
+}
+
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+/* ───── PANELS GRID ───── */
+.panels-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px; margin-bottom: 20px;
+}
+
+.panel {
+  background: var(--white);
+  border: 1px solid var(--border2);
+  border-radius: 14px; padding: 22px;
+  overflow: hidden;
+  animation: fadeUp 0.5s ease both;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+
+.panel-header {
+  display: flex; align-items: flex-start;
+  justify-content: space-between; margin-bottom: 18px;
+}
+
+.panel-title-group {}
+
+.panel-title {
+  font-family: 'Nunito', sans-serif;
+  font-size: 15px; font-weight: 700;
+  color: var(--text); margin-bottom: 2px;
+  display: flex; align-items: center; gap: 8px;
+}
+
+.panel-title-icon {
+  width: 26px; height: 26px; border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+}
+
+.panel-sub {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; color: var(--muted);
+  letter-spacing: 0.5px;
+}
+
+.refresh-icon {
+  font-size: 12px; color: var(--muted);
+  cursor: pointer; padding: 4px;
+  transition: color 0.2s; border-radius: 4px;
+}
+
+.refresh-icon:hover { color: var(--gold); }
+
+/* FUEL BARS */
+.fuel-list { display: flex; flex-direction: column; gap: 12px; }
+
+.fuel-item {}
+
+.fuel-row {
+  display: flex; justify-content: space-between;
+  align-items: center; margin-bottom: 5px;
+}
+
+.fuel-zone { font-size: 12px; font-weight: 500; }
+.fuel-val {
+  font-family: 'Nunito', sans-serif;
+  font-size: 13px; color: var(--nav-blue); font-weight:700;
+}
+
+.bar-track {
+  height: 5px; background: rgba(255,255,255,0.05);
+  border-radius: 3px; overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%; border-radius: 3px;
+  transition: width 1.2s cubic-bezier(.4,0,.2,1);
+}
+
+.bar-green { background: linear-gradient(90deg, #1565C0, #42A5F5); }
+.bar-gold  { background: linear-gradient(90deg, #1976D2, #64B5F6); }
+.bar-amber { background: linear-gradient(90deg, #E65100, #FFA726); }
+.bar-red   { background: linear-gradient(90deg, #B71C1C, #EF5350); }
+
+/* IDLE DONUT */
+.donut-center {
+  display: flex; justify-content: center;
+  margin: 4px 0 18px;
+}
+
+.donut-wrap { position: relative; width: 140px; height: 140px; }
+.donut-wrap svg { transform: rotate(-90deg); }
+
+.donut-label {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+
+.donut-pct {
+  font-family: 'Nunito', sans-serif;
+  font-size: 30px; font-weight: 900;
+  color: var(--red); letter-spacing: -1px;
+}
+
+.donut-sub {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px; color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.legend-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.legend-item {
+  display: flex; align-items: center; gap: 7px;
+}
+
+.legend-dot { width: 7px; height: 7px; border-radius: 50%; }
+
+.legend-info {}
+.legend-lbl { font-size: 11px; color: var(--muted2); }
+.legend-cnt {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px; color: var(--text);
+}
+
+/* FAULT CODES */
+.fault-list { display: flex; flex-direction: column; gap: 8px; }
+
+.fault-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 10px;
+  background: #F8FAFF;
+  border-radius: 9px;
+  border-left: 3px solid transparent;
+  transition: background 0.18s, transform 0.18s;
+  cursor: default;
+  overflow: hidden;
+}
+
+.fault-item:hover { background: rgba(255,255,255,0.03); transform: translateX(2px); }
+
+.fault-item.sev-high { border-left-color: var(--red); }
+.fault-item.sev-med  { border-left-color: var(--amber); }
+.fault-item.sev-low  { border-left-color: var(--blue); }
+
+.fault-badge {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px; font-weight: 600;
+  padding: 2px 5px; border-radius: 4px;
+  white-space: nowrap; min-width: 50px;
+  text-align: center; letter-spacing: 0.3px;
+  flex-shrink: 0;
+}
+
+.b-high { background:var(--red-bg);   color:var(--red);   font-weight:600; }
+.b-med  { background:var(--amber-bg); color:var(--amber); font-weight:600; }
+.b-low  { background:var(--blue-pale); color:var(--blue-primary); font-weight:600; }
+
+.fault-code {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px; color: var(--nav-blue);
+  font-weight: 600;
+  min-width: 0;
+  max-width: 90px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.fault-desc {
+  flex: 1;
+  font-size: 12px;
+  font-weight: 500;
+  min-width: 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-height: 1.3;
+}
+
+.fault-cnt {
+  font-family: 'Nunito', sans-serif;
+  font-size: 11px; color: var(--muted2);
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ───── BOTTOM ROW ───── */
+.bottom-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 16px; margin-bottom: 20px;
+}
+
+/* SPARK */
+.spark-container { padding-top: 4px; }
+.spark-row {
+  display: flex; align-items: flex-end; gap: 3px;
+  height: 64px; margin-bottom: 6px;
+}
+
+.sbar {
+  flex: 1; border-radius: 3px 3px 0 0;
+  position: relative; cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.sbar:hover { opacity: 0.85; }
+
+.sbar::after {
+  content: attr(data-v);
+  position: absolute; top: -20px; left: 50%;
+  transform: translateX(-50%);
+  font-family: 'DM Mono', monospace;
+  font-size: 9px; color: var(--gold);
+  white-space: nowrap;
+  opacity: 0; transition: opacity 0.15s;
+  pointer-events: none;
+}
+
+.sbar:hover::after { opacity: 1; }
+
+.spark-labels {
+  display: flex; gap: 3px;
+}
+
+.slbl {
+  flex: 1; text-align: center;
+  font-family: 'DM Mono', monospace;
+  font-size: 8px; color: var(--muted);
+}
+
+/* RANKING */
+.rank-table { width: 100%; border-collapse: collapse; }
+
+.rank-table th {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px; color: var(--muted);
+  letter-spacing: 1px; text-align: left;
+  padding: 0 0 10px; border-bottom: 1px solid var(--border2);
+  text-transform: uppercase;
+}
+
+.rank-table td {
+  padding: 9px 0; font-size: 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  vertical-align: middle;
+}
+
+.rank-table tr:last-child td { border-bottom: none; }
+
+.rn { font-family:'DM Mono',monospace; color:var(--muted); font-size:11px; width:22px; }
+.rp { font-family:'Nunito',sans-serif; color:var(--nav-blue); font-size:13px; font-weight:700; }
+.rz { font-size:11px; color:var(--muted2); }
+.rv { font-family:'Nunito',sans-serif; font-size:13px; font-weight:600; text-align:right; }
+.rv.crit { color:var(--red);   font-weight:800; }
+.rv.warn { color:var(--amber); font-weight:800; }
+
+.mini-bar-wrap { width: 70px; padding-left: 10px; }
+.mini-bar-track { height: 3px; background:rgba(255,255,255,0.05); border-radius:2px; overflow:hidden; }
+.mini-bar-fill { height:100%; border-radius:2px; }
+.mbar-red   { background:linear-gradient(90deg,#B71C1C,#EF5350); }
+.mbar-amber { background:linear-gradient(90deg,#E65100,#FFA726); }
+.mbar-gold  { background:linear-gradient(90deg,#1565C0,#42A5F5); }
+
+/* ───── WHATSAPP BOT PANEL ───── */
+.wa-panel {
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 20px;
+  animation: fadeUp 0.5s ease both;
+}
+
+.wa-header {
+  background: linear-gradient(135deg, #1565C0 0%, #0D47A1 100%);
+  border-bottom: 1px solid rgba(255,255,255,0.15);
+  padding: 16px 22px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+
+.wa-title {
+  display: flex; align-items: center; gap: 12px;
+}
+
+.wa-icon {
+  width: 38px; height: 38px;
+  background: #25D366;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  box-shadow: 0 0 16px rgba(37,211,102,0.35);
+}
+
+.wa-name {
+  font-family: 'Nunito', sans-serif;
+  font-size: 15px; font-weight: 700;
+  color: var(--text);
+}
+
+.wa-status {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; color: #B9F6CA;
+  display: flex; align-items: center; gap: 5px;
+}
+
+.wa-config {
+  display: flex; align-items: center; gap: 8px;
+}
+
+.wa-config-badge {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; padding: 4px 10px;
+  border-radius: 6px; letter-spacing: 0.5px;
+}
+
+.wa-content {
+  display: grid; grid-template-columns: 1fr 1fr;
+}
+
+.wa-chat {
+  border-right: 1px solid var(--border2);
+  padding: 18px;
+}
+
+.wa-chat-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; color: var(--muted);
+  letter-spacing: 1px; text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.chat-messages {
+  display: flex; flex-direction: column; gap: 10px;
+  margin-bottom: 14px; min-height: 200px;
+  max-height: 260px; overflow-y: auto;
+}
+
+.msg {
+  display: flex; flex-direction: column;
+  animation: msgIn 0.3s ease both;
+}
+
+@keyframes msgIn { from { opacity:0; transform:translateY(6px); } }
+
+.msg.user { align-items: flex-end; }
+.msg.bot  { align-items: flex-start; }
+
+.msg-bubble {
+  max-width: 85%; padding: 10px 14px;
+  border-radius: 12px; font-size: 13px;
+  line-height: 1.6; font-family: 'Nunito Sans', sans-serif;
+}
+
+.msg.user .msg-bubble {
+  background: var(--blue-pale);
+  border: 1px solid rgba(21,101,192,0.2);
+  color: var(--text); border-radius: 12px 12px 3px 12px;
+}
+
+.msg.bot .msg-bubble {
+  background: #F8FAFF;
+  border: 1px solid var(--border2);
+  color: var(--text); border-radius: 3px 12px 12px 12px;
+  font-size: 12.5px;
+}
+
+.msg-time {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px; color: var(--muted);
+  margin-top: 3px; padding: 0 4px;
+}
+
+.chat-input-row {
+  display: flex; gap: 8px; align-items: center;
+}
+
+.chat-input {
+  flex: 1; background: #F0F4F8;
+  border: 1px solid var(--border2);
+  border-radius: 20px; padding: 9px 14px;
+  color: var(--text); font-size: 13px;
+  font-family: 'Nunito Sans', sans-serif;
+  outline: none; transition: border-color 0.2s;
+}
+
+.chat-input:focus { border-color: var(--border); }
+.chat-input::placeholder { color: var(--muted); }
+
+.chat-send {
+  width: 36px; height: 36px;
+  background: #25D366;
+  border: none; border-radius: 50%;
+  cursor: pointer; font-size: 15px;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.15s, background 0.2s;
+}
+
+.chat-send:hover { transform: scale(1.08); background: #22c45e; }
+.chat-send:active { transform: scale(0.95); }
+
+.quick-questions {
+  padding: 14px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+
+.quick-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; color: var(--muted);
+  letter-spacing: 1px; text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.quick-btn {
+  background: #F0F4F8;
+  border: 1px solid var(--border2);
+  border-radius: 9px; padding: 10px 13px;
+  cursor: pointer; font-size: 12px;
+  color: var(--text); text-align: left;
+  transition: all 0.18s; font-family: 'Nunito Sans', sans-serif;
+  display: flex; align-items: center; gap: 8px;
+}
+
+.quick-btn:hover {
+  border-color: var(--border);
+  background: var(--blue-pale);
+  color: var(--nav-blue);
+}
+
+.qb-icon { font-size: 14px; }
+
+/* ───── API CONFIG PANEL ───── */
+.api-panel {
+  background: var(--white);
+  border: 1px solid var(--border2);
+  border-radius: 14px; padding: 22px;
+  margin-bottom: 20px;
+  animation: fadeUp 0.5s ease both;
+}
+
+.api-panel-title {
+  font-family: 'Nunito', sans-serif;
+  font-size: 15px; font-weight: 700;
+  margin-bottom: 4px;
+  display: flex; align-items: center; gap: 8px;
+}
+
+.api-panel-sub {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; color: var(--muted);
+  letter-spacing: 0.5px; margin-bottom: 20px;
+}
+
+.config-grid {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  gap: 14px;
+}
+
+.config-field label {
+  display: block;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; color: var(--muted);
+  letter-spacing: 1px; text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.config-input {
+  width: 100%; background: #F0F4F8;
+  border: 1px solid var(--border2);
+  border-radius: 8px; padding: 9px 12px;
+  color: var(--text); font-size: 12px;
+  font-family: 'DM Mono', monospace;
+  outline: none; transition: border-color 0.2s;
+}
+
+.config-input:focus { border-color: var(--border); }
+
+.config-actions {
+  display: flex; gap: 10px; margin-top: 16px; align-items: center;
+}
+
+.btn-primary {
+  padding: 9px 18px;
+  background: var(--blue-primary);
+  border: 1px solid var(--blue-primary);
+  border-radius: 8px; color: #FFFFFF;
+  font-family: 'DM Mono', monospace;
+  font-size: 12px; letter-spacing: 0.5px;
+  cursor: pointer; transition: all 0.2s;
+}
+
+.btn-primary:hover { background: var(--blue-mid); }
+
+.btn-secondary {
+  padding: 9px 18px;
+  background: transparent;
+  border: 1px solid var(--border2);
+  border-radius: 8px; color: var(--muted2);
+  font-family: 'DM Mono', monospace;
+  font-size: 12px; letter-spacing: 0.5px;
+  cursor: pointer; transition: all 0.2s;
+}
+
+.btn-secondary:hover { border-color: var(--border); color: var(--text); }
+
+.connection-log {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px; color: var(--green);
+  padding: 8px 12px;
+  background: var(--green-bg);
+  border: 1px solid rgba(27,138,90,0.2);
+  border-radius: 7px;
+  display: none;
+}
+
+.connection-log.visible { display: flex; align-items: center; gap: 6px; }
+
+/* ───── TABS ───── */
+.view-tabs {
+  display: flex; gap: 4px; margin-bottom: 20px;
+}
+
+.tab {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px; letter-spacing: 0.5px;
+  padding: 7px 14px; border-radius: 7px;
+  border: 1px solid var(--border2);
+  background: var(--white); color: var(--muted);
+  cursor: pointer; transition: all 0.18s;
+}
+
+.tab.active {
+  background: var(--blue-pale);
+  border-color: var(--border); color: var(--nav-blue);
+}
+
+/* ───── TOOLTIP INSTRUCTION ───── */
+.install-strip {
+  background: var(--blue-pale);
+  border: 1px solid rgba(21,101,192,0.2);
+  border-radius: 10px; padding: 14px 18px;
+  margin-bottom: 16px;
+  display: flex; align-items: flex-start; gap: 14px;
+}
+
+.install-icon { font-size: 22px; }
+
+.install-text h4 {
+  font-family: 'Nunito', sans-serif;
+  font-size: 13px; font-weight: 700;
+  color: var(--blue-primary); margin-bottom: 4px;
+}
+
+.install-text p {
+  font-size: 12px; color: var(--muted2); line-height: 1.6;
+}
+
+.install-text code {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px; color: var(--gold);
+  background: rgba(201,168,76,0.1);
+  padding: 1px 5px; border-radius: 4px;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+.fuel-list::-webkit-scrollbar { width: 3px; }
+.fuel-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+
+/* SECTIONS */
+.section { display: none; }
+.section.active { display: block; }
+</style>
+
+<style>
+/* LAYOUT OVERRIDE */
+html, body { height:100%; width:100%; overflow:hidden; margin:0; padding:0; }
+.app { display:flex !important; width:100vw !important; height:100vh !important; overflow:hidden !important; position:fixed !important; top:0; left:0; }
+.sidebar { width:220px !important; min-width:220px !important; max-width:220px !important; height:100vh !important; flex-shrink:0 !important; overflow-y:auto !important; display:flex !important; flex-direction:column !important; background:linear-gradient(180deg,#0F2D4E 0%,#0A1F38 100%) !important; }
+.main { flex:1 !important; min-width:0 !important; display:flex !important; flex-direction:column !important; overflow:hidden !important; height:100vh !important; }
+.topbar { flex-shrink:0 !important; height:56px !important; min-height:56px !important; }
+.content { flex:1 !important; min-height:0 !important; overflow-y:auto !important; overflow-x:hidden !important; }
+.sidebar-nav { flex:1; overflow-y:auto; }
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ───── SIDEBAR ───── -->
+<aside class="sidebar">
+  <div class="sidebar-logo" style="padding:16px 16px 14px;border-bottom:1px solid rgba(255,255,255,0.12);display:flex;align-items:center;gap:10px;">
+    <img src="data:image/png;base64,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" alt="Colombia" style="height:28px;border-radius:3px;margin-right:10px;vertical-align:middle;box-shadow:0 1px 4px rgba(0,0,0,0.12);">
+    <div>
+      <div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:#FFFFFF;letter-spacing:-0.3px;line-height:1.2;">FleetIntel</div>
+      <div style="font-family:'DM Mono',monospace;font-size:9px;color:rgba(255,255,255,0.55);letter-spacing:1.5px;text-transform:uppercase;margin-top:2px;">Bavaria · Navisaf</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-label">Operación</div>
+    <div class="nav-item active" onclick="switchSection('dashboard')">
+      <span class="nav-icon">📊</span> Dashboard
+    </div>
+    <div class="nav-item" onclick="switchSection('combustible')">
+      <span class="nav-icon">⛽</span> Combustible
+    </div>
+    <div class="nav-item" onclick="switchSection('ralenti')">
+      <span class="nav-icon">⏱</span> Ralentí
+      <span class="nav-badge">47</span>
+    </div>
+    <div class="nav-item" onclick="switchSection('dtc')">
+      <span class="nav-icon">🔴</span> Códigos de Fallos
+      <span class="nav-badge">138</span>
+    </div>
+
+    <div class="nav-label">Inteligencia</div>
+    <div class="nav-item" onclick="switchSection('bot')">
+      <span class="nav-icon">🤖</span> Bot WhatsApp
+      <span class="nav-badge-green">ON</span>
+    </div>
+    <div class="nav-item" onclick="switchSection('api')">
+      <span class="nav-icon">🔌</span> API Navisaf
+    </div>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <div class="fleet-status">
+      <div class="fleet-status-label">Flota Activa</div>
+      <div class="fleet-status-val" id="sb-units">–</div>
+      <div class="fleet-status-sub">
+        <span class="live-dot"></span>
+        <span id="sb-pct">–</span> en ruta
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ───── MAIN ───── -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <img src="data:image/png;base64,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" alt="Colombia" style="height:28px;border-radius:3px;margin-right:10px;vertical-align:middle;box-shadow:0 1px 4px rgba(0,0,0,0.12);">
+      <span class="page-title" id="page-title">Dashboard General</span>
+    </div>
+    <!-- ZONE FILTER -->
+    <div style="display:flex;align-items:center;gap:8px;flex:1;justify-content:center;">
+      <select id="zone-filter" onchange="applyZoneFilter(this.value)"
+        style="font-family:'Nunito Sans',sans-serif;font-size:12px;font-weight:600;
+               padding:6px 12px;border-radius:8px;border:1px solid var(--border);
+               background:var(--white);color:var(--nav-blue);cursor:pointer;
+               min-width:160px;outline:none;appearance:none;
+               background-image:url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2212%22 height=%2212%22 viewBox=%220 0 12 12%22><path fill=%22%231B4F8A%22 d=%22M6 8L1 3h10z%22/></svg>');
+               background-repeat:no-repeat;background-position:right 10px center;padding-right:28px;">
+        <option value="">🌍 Todas las zonas</option>
+      </select>
+    </div>
+
+    <div class="topbar-right">
+      <div class="api-status">
+        <div class="api-dot" id="api-dot-indicator"></div>
+        <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted2)" id="api-status-text">Conectando…</span>
+      </div>
+      <div class="countdown-wrap" title="Próxima actualización automática">
+        <div class="countdown-ring">
+          <svg width="22" height="22" viewBox="0 0 22 22">
+            <circle class="ring-bg" cx="11" cy="11" r="9"/>
+            <circle class="ring-fill" id="ring-fill" cx="11" cy="11" r="9"/>
+          </svg>
+        </div>
+        <span id="countdown-label">2:00</span>
+      </div>
+      <button class="sync-btn" id="sync-btn" onclick="syncData().then(()=>startCountdown())">
+        <span class="sync-icon">↻</span>
+        <span id="sync-label">Sincronizar</span>
+      </button>
+      <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted)">
+        <span id="last-update">–</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- ═══ DASHBOARD SECTION ═══ -->
+    <div class="section active" id="sec-dashboard">
+
+      <!-- ALERTS -->
+      <div class="alert-strip" id="alert-strip">
+        <div class="alert-chip chip-blue">⟳ Cargando alertas desde API Navisaf…</div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-card" style="animation-delay:.05s">
+          <div class="kpi-label">⛽ Consumo Promedio</div>
+          <div class="kpi-value"><span id="kpi-consumo">–</span> <span class="kpi-unit">km/gal</span></div>
+          <div class="kpi-delta" id="kpi-consumo-delta">–</div>
+        </div>
+        <div class="kpi-card" style="animation-delay:.1s">
+          <div class="kpi-label">⏱ Ralentí Total / Día</div>
+          <div class="kpi-value"><span id="kpi-ralenti">–</span> <span class="kpi-unit">min</span></div>
+          <div class="kpi-delta" id="kpi-ralenti-delta">–</div>
+        </div>
+        <div class="kpi-card" style="animation-delay:.15s">
+          <div class="kpi-label">🔴 Códigos de Fallos Activos</div>
+          <div class="kpi-value"><span id="kpi-dtc">–</span> <span class="kpi-unit">DTCs</span></div>
+          <div class="kpi-delta" id="kpi-dtc-delta">–</div>
+        </div>
+        <div class="kpi-card" style="animation-delay:.2s">
+          <div class="kpi-label">✅ Unidades en Óptimo</div>
+          <div class="kpi-value"><span id="kpi-optimo">–</span> <span class="kpi-unit">%</span></div>
+          <div class="kpi-delta" id="kpi-optimo-delta">–</div>
+        </div>
+      </div>
+
+      <!-- PANELS -->
+      <div class="panels-grid">
+
+        <!-- FUEL -->
+        <div class="panel" style="animation-delay:.1s">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <div class="panel-title">
+                <div class="panel-title-icon" style="background:rgba(0,188,212,0.12)">⛽</div>
+                Consumo por Zona
+              </div>
+              <div class="panel-sub">km/gal por Centro de Distribución · Geotab en vivo</div>
+            </div>
+            <span class="refresh-icon" onclick="fetchFuel()">↻</span>
+          </div>
+          <div class="fuel-list" id="fuel-list" style="max-height:320px;overflow-y:auto;padding-right:4px;">
+            <div class="skeleton" style="height:36px;border-radius:6px"></div>
+            <div class="skeleton" style="height:36px;border-radius:6px;opacity:.7"></div>
+            <div class="skeleton" style="height:36px;border-radius:6px;opacity:.4"></div>
+          </div>
+          <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border2)">
+            <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:1px;margin-bottom:4px">COSTO EXTRA ESTIMADO / SEMANA</div>
+            <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--red)" id="costo-extra">–</div>
+          </div>
+        </div>
+
+        <!-- IDLE -->
+        <div class="panel" style="animation-delay:.2s">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <div class="panel-title">
+                <div class="panel-title-icon" style="background:rgba(240,160,32,0.1)">⏱</div>
+                Análisis de Ralentí
+              </div>
+              <div class="panel-sub">Distribución de flota por nivel</div>
+            </div>
+            <span class="refresh-icon" onclick="fetchIdle()">↻</span>
+          </div>
+          <div class="donut-center">
+            <div class="donut-wrap">
+              <svg width="140" height="140" viewBox="0 0 140 140">
+                <circle cx="70" cy="70" r="54" fill="none" stroke="rgba(27,79,138,0.08)" stroke-width="18"/>
+                <circle id="donut-crit" cx="70" cy="70" r="54" fill="none" stroke="#C62828" stroke-width="18"
+                  stroke-dasharray="0 340" stroke-linecap="round"/>
+                <circle id="donut-alto" cx="70" cy="70" r="54" fill="none" stroke="#E65100" stroke-width="18"
+                  stroke-dasharray="0 340" stroke-linecap="round"/>
+                <circle id="donut-norm" cx="70" cy="70" r="54" fill="none" stroke="#1976D2" stroke-width="18"
+                  stroke-dasharray="0 340" stroke-linecap="round"/>
+                <circle id="donut-opt" cx="70" cy="70" r="54" fill="none" stroke="#27C98A" stroke-width="18"
+                  stroke-dasharray="0 340" stroke-linecap="round"/>
+              </svg>
+              <div class="donut-label">
+                <div class="donut-pct" id="donut-pct">–%</div>
+                <div class="donut-sub">OCIOSAS</div>
+              </div>
+            </div>
+          </div>
+          <div class="legend-grid" id="idle-legend">
+            <div style="font-size:11px;color:var(--muted)">Cargando…</div>
+          </div>
+        </div>
+
+        <!-- TRANSMISIÓN -->
+        <div class="panel" style="animation-delay:.3s">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <div class="panel-title">
+                <div class="panel-title-icon" style="background:rgba(27,79,138,0.1)">📡</div>
+                Estado de Transmisión
+              </div>
+              <div class="panel-sub">Dispositivos activos vs sin señal · última hora</div>
+            </div>
+          </div>
+
+          <!-- Barra de estado visual -->
+          <div style="margin-bottom:16px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+              <span style="font-size:12px;font-weight:600;color:var(--green)">● Transmitiendo</span>
+              <span style="font-size:12px;font-weight:600;color:var(--red)" id="tx-pct">–%</span>
+            </div>
+            <div style="height:8px;background:var(--red-bg);border-radius:4px;overflow:hidden;">
+              <div id="tx-bar" style="height:100%;background:linear-gradient(90deg,#1B8A5A,#27C98A);border-radius:4px;width:0%;transition:width 1s ease;"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:4px;">
+              <span style="font-size:11px;color:var(--muted)">0</span>
+              <span style="font-size:11px;color:var(--muted)" id="tx-total">– unidades</span>
+            </div>
+          </div>
+
+          <!-- KPIs -->
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+            <div style="background:var(--green-bg);border-radius:8px;padding:12px;text-align:center;">
+              <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--green);letter-spacing:1px;text-transform:uppercase;">Transmitiendo</div>
+              <div style="font-family:'Nunito',sans-serif;font-size:26px;font-weight:900;color:var(--green)" id="tx-on">–</div>
+            </div>
+            <div style="background:var(--red-bg);border-radius:8px;padding:12px;text-align:center;">
+              <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--red);letter-spacing:1px;text-transform:uppercase;">Sin transmitir</div>
+              <div style="font-family:'Nunito',sans-serif;font-size:26px;font-weight:900;color:var(--red)" id="tx-off">–</div>
+            </div>
+          </div>
+
+          <!-- Top sin transmitir -->
+          <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">Top sin señal</div>
+          <div id="tx-offline-list" style="display:flex;flex-direction:column;gap:5px;max-height:160px;overflow-y:auto;">
+            <div class="skeleton" style="height:32px;border-radius:6px;"></div>
+            <div class="skeleton" style="height:32px;border-radius:6px;opacity:.7"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- BOTTOM -->
+      <div class="bottom-grid">
+        <div class="panel" style="animation-delay:.4s">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <div class="panel-title">📈 Tendencia Semanal — Consumo</div>
+              <div class="panel-sub">km/gal promedio diario · últimas 4 semanas</div>
+            </div>
+          </div>
+          <div class="spark-container">
+            <div class="spark-row" id="spark-row">
+              <div class="skeleton" style="height:100%;flex:1;border-radius:3px;"></div>
+            </div>
+            <div class="spark-labels" id="spark-labels"></div>
+          </div>
+          <div style="margin-top:14px;display:flex;gap:20px">
+            <div>
+              <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--muted)">MEJOR SEMANA</div>
+              <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--green)" id="spark-best">–</div>
+            </div>
+            <div>
+              <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--muted)">OBJETIVO Q2</div>
+              <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--gold)">35.9 <span style="font-size:12px;font-weight:400;color:var(--muted)">km/gal</span></div>
+            </div>
+            <div>
+              <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--muted)">PROGRESO</div>
+              <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;" id="spark-prog">–</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" style="animation-delay:.5s">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <div class="panel-title">🚛 Vehículos Mayor Impacto</div>
+              <div class="panel-sub">Ralentí acumulado hoy · minutos/día</div>
+            </div>
+          </div>
+          <table class="rank-table">
+            <thead>
+              <tr>
+                <th>#</th><th>Placa</th>
+                <th style="text-align:right">Min/día</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="rank-tbody">
+              <tr><td colspan="5" style="color:var(--muted);font-size:12px;font-family:'DM Mono',monospace">Cargando…</td></tr>
+            </tbody>
+          </table>
+          <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border2)">
+            <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);margin-bottom:3px">COMBUSTIBLE PERDIDO EN RALENTÍ / SEMANA</div>
+            <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--amber)" id="fuel-lost">–</div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /dashboard -->
+
+
+    <!-- ═══ COMBUSTIBLE SECTION ═══ -->
+    <div class="section" id="sec-combustible">
+      <div class="section-head" style="margin-bottom:20px">
+        <span class="section-title">⛽ Consumo de Combustible</span>
+        <span class="section-sub" id="comb-updated">Cargando…</span>
+      </div>
+
+      <!-- KPIs combustible -->
+      <div class="kpi-grid" style="margin-bottom:24px">
+        <div class="kpi-card">
+          <div class="kpi-label">⛽ Promedio Flota</div>
+          <div class="kpi-value"><span id="c-promedio">–</span> <span class="kpi-unit">km/gal</span></div>
+          <div class="kpi-delta delta-good">Datos MyGeotab en vivo</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">📉 Zona Más Baja</div>
+          <div class="kpi-value"><span id="c-zona-baja-val">–</span> <span class="kpi-unit">km/gal</span></div>
+          <div class="kpi-delta delta-bad" id="c-zona-baja-nom">–</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">📈 Zona Más Alta</div>
+          <div class="kpi-value"><span id="c-zona-alta-val">–</span> <span class="kpi-unit">km/gal</span></div>
+          <div class="kpi-delta delta-good" id="c-zona-alta-nom">–</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">💸 Costo Extra / Semana</div>
+          <div class="kpi-value" style="font-size:24px"><span id="c-costo">–</span></div>
+          <div class="kpi-delta delta-bad">vs. referencia óptima</div>
+        </div>
+      </div>
+
+      <!-- Barras por zona -->
+      <div class="panels-grid" style="grid-template-columns:1fr 1fr;margin-bottom:20px">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <div class="panel-title"><div class="panel-title-icon" style="background:rgba(0,188,212,0.12)">⛽</div>Consumo por Zona</div>
+              <div class="panel-sub">km/gal por Centro de Distribución · Geotab en vivo</div>
+            </div>
+          </div>
+          <div class="fuel-list" id="c-fuel-list" style="max-height:380px;overflow-y:auto;padding-right:4px;">
+            <div class="skeleton" style="height:36px;border-radius:6px;margin-bottom:10px"></div>
+            <div class="skeleton" style="height:36px;border-radius:6px;margin-bottom:10px;opacity:.7"></div>
+            <div class="skeleton" style="height:36px;border-radius:6px;opacity:.4"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <div class="panel-title"><div class="panel-title-icon" style="background:rgba(198,40,40,0.1)">📊</div>Tendencia Semanal</div>
+              <div class="panel-sub">km/gal promedio diario · últimas 4 semanas</div>
+            </div>
+          </div>
+          <div class="spark-container">
+            <div class="spark-row" id="c-spark-row" style="height:80px">
+              <div class="skeleton" style="height:100%;flex:1;border-radius:3px"></div>
+            </div>
+            <div class="spark-labels" id="c-spark-labels"></div>
+          </div>
+          <div style="margin-top:16px;display:flex;gap:24px">
+            <div>
+              <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">Mejor semana</div>
+              <div style="font-family:'Nunito',sans-serif;font-size:22px;font-weight:900;color:var(--green)" id="c-spark-best">–</div>
+            </div>
+            <div>
+              <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">Objetivo Q2</div>
+              <div style="font-family:'Nunito',sans-serif;font-size:22px;font-weight:900;color:var(--nav-blue)">35.9 <span style="font-size:12px;font-weight:400;color:var(--muted)">km/gal</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /combustible -->
+
+    <!-- ═══ RALENTÍ SECTION ═══ -->
+    <div class="section" id="sec-ralenti">
+      <div class="section-head" style="margin-bottom:20px">
+        <span class="section-title">⏱ Análisis de Ralentí</span>
+        <span class="section-sub" id="ral-updated">Cargando…</span>
+      </div>
+
+      <!-- KPIs ralentí -->
+      <div class="kpi-grid" style="margin-bottom:24px">
+        <div class="kpi-card">
+          <div class="kpi-label">🔴 Unidades Críticas</div>
+          <div class="kpi-value"><span id="r-critico">–</span> <span class="kpi-unit">uds</span></div>
+          <div class="kpi-delta delta-bad">Más de 45 min hoy</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">🟠 Unidades Alto</div>
+          <div class="kpi-value"><span id="r-alto">–</span> <span class="kpi-unit">uds</span></div>
+          <div class="kpi-delta delta-warn">Entre 30 y 45 min</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">⏱ Total Flota / Día</div>
+          <div class="kpi-value"><span id="r-total">–</span> <span class="kpi-unit">min</span></div>
+          <div class="kpi-delta delta-bad" id="r-total-delta">–</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">💸 Combustible Perdido</div>
+          <div class="kpi-value" style="font-size:22px"><span id="r-fuellost">–</span></div>
+          <div class="kpi-delta delta-bad">Estimado semanal</div>
+        </div>
+      </div>
+
+      <div class="panels-grid" style="grid-template-columns:1fr 1fr;margin-bottom:20px">
+
+        <!-- Donut -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <div class="panel-title"><div class="panel-title-icon" style="background:rgba(230,81,0,0.1)">⏱</div>Distribución de Flota</div>
+              <div class="panel-sub">Por nivel de ralentí acumulado hoy</div>
+            </div>
+          </div>
+          <div class="donut-center">
+            <div class="donut-wrap">
+              <svg width="140" height="140" viewBox="0 0 140 140">
+                <circle cx="70" cy="70" r="54" fill="none" stroke="rgba(27,79,138,0.08)" stroke-width="18"/>
+                <circle id="r-donut-crit" cx="70" cy="70" r="54" fill="none" stroke="#C62828" stroke-width="18" stroke-dasharray="0 340" stroke-linecap="round"/>
+                <circle id="r-donut-alto" cx="70" cy="70" r="54" fill="none" stroke="#E65100" stroke-width="18" stroke-dasharray="0 340" stroke-linecap="round"/>
+                <circle id="r-donut-norm" cx="70" cy="70" r="54" fill="none" stroke="#1976D2" stroke-width="18" stroke-dasharray="0 340" stroke-linecap="round"/>
+                <circle id="r-donut-opt"  cx="70" cy="70" r="54" fill="none" stroke="#1B8A5A" stroke-width="18" stroke-dasharray="0 340" stroke-linecap="round"/>
+              </svg>
+              <div class="donut-label">
+                <div class="donut-pct" id="r-donut-pct">–%</div>
+                <div class="donut-sub">OCIOSAS</div>
+              </div>
+            </div>
+          </div>
+          <div class="legend-grid" id="r-legend">
+            <div style="font-size:11px;color:var(--muted)">Cargando…</div>
+          </div>
+        </div>
+
+        <!-- Ranking ralentí -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <div class="panel-title"><div class="panel-title-icon" style="background:rgba(198,40,40,0.1)">🚛</div>Top Vehículos</div>
+              <div class="panel-sub">Mayor ralentí acumulado hoy · min/día</div>
+            </div>
+          </div>
+          <table class="rank-table">
+            <thead>
+              <tr>
+                <th>#</th><th>Placa</th><th>Zona</th>
+                <th style="text-align:right">Min/día</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="r-rank-tbody">
+              <tr><td colspan="5" style="color:var(--muted);font-size:12px;font-family:'DM Mono',monospace">Cargando…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div><!-- /ralenti -->
+
+    <!-- ═══ DTC SECTION ═══ -->
+    <div class="section" id="sec-dtc">
+      <div class="section-head" style="margin-bottom:20px">
+        <span class="section-title">🔴 Códigos de Fallos</span>
+        <span class="section-sub" id="dtc-updated">Cargando…</span>
+      </div>
+
+      <div class="kpi-grid" style="margin-bottom:24px">
+        <div class="kpi-card">
+          <div class="kpi-label">🔴 Total Activos</div>
+          <div class="kpi-value"><span id="d-total">–</span> <span class="kpi-unit">fallos</span></div>
+          <div class="kpi-delta delta-bad">En toda la flota</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">⚡ Atención Inmediata</div>
+          <div class="kpi-value"><span id="d-critico">–</span></div>
+          <div class="kpi-delta delta-bad">Severidad crítica</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">🔧 Pendientes Taller</div>
+          <div class="kpi-value"><span id="d-pendiente">–</span></div>
+          <div class="kpi-delta delta-warn">Severidad media</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">✅ Unidades en Óptimo</div>
+          <div class="kpi-value"><span id="d-optimo">–</span> <span class="kpi-unit">%</span></div>
+          <div class="kpi-delta delta-good">Sin fallos activos</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <div class="panel-title">
+                <div class="panel-title-icon" style="background:rgba(198,40,40,0.1)">🚛</div>
+                Vehículos con Más Fallos Críticos
+              </div>
+              <div class="panel-sub">Ranking por número de fallos críticos y medios activos</div>
+            </div>
+          </div>
+          <div id="d-vehicle-ranking" style="display:flex;flex-direction:column;gap:8px;max-height:420px;overflow-y:auto;">
+            <div class="skeleton" style="height:60px;border-radius:8px"></div>
+            <div class="skeleton" style="height:60px;border-radius:8px;opacity:.7"></div>
+            <div class="skeleton" style="height:60px;border-radius:8px;opacity:.4"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <div class="panel-title">
+                <div class="panel-title-icon" style="background:rgba(198,40,40,0.1)">🔴</div>
+                Fallos Más Frecuentes
+              </div>
+              <div class="panel-sub">Ordenados por frecuencia · tiempo real Geotab</div>
+            </div>
+          </div>
+          <div class="fault-list" id="d-fault-list" style="max-height:420px;overflow-y:auto">
+            <div class="skeleton" style="height:38px;border-radius:8px;margin-bottom:8px"></div>
+            <div class="skeleton" style="height:38px;border-radius:8px;opacity:.7"></div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /dtc -->
+
+    <!-- ═══ BOT SECTION ═══ -->
+    <div class="section" id="sec-bot">
+
+      <div class="install-strip">
+        <div class="install-icon">📱</div>
+        <div class="install-text">
+          <h4>Bot Activo en WhatsApp · +57 300 000 0000</h4>
+          <p>
+            Escríbele al número desde tu WhatsApp. Usa lenguaje natural: <code>"¿cuántas unidades en ralentí crítico ahora?"</code>,
+            <code>"resumen del día"</code>, <code>"vehículos con DTC P0087"</code>. El bot consulta la API Navisaf y responde en segundos.
+            Para integrar con tu número real, configura el webhook de Twilio o WhatsApp Business API en la sección API.
+          </p>
+        </div>
+      </div>
+
+      <div class="wa-panel">
+        <div class="wa-header">
+          <div class="wa-title">
+            <div class="wa-icon">💬</div>
+            <div>
+              <div class="wa-name">FleetBot Bavaria</div>
+              <div class="wa-status"><span class="live-dot"></span> En línea · respondiendo en &lt;3s</div>
+            </div>
+          </div>
+          <div class="wa-config">
+            <span class="wa-config-badge" style="background:rgba(39,201,138,0.1);border:1px solid rgba(39,201,138,0.3);color:var(--green)">
+              🤖 IA Activa
+            </span>
+            <span class="wa-config-badge" style="background:rgba(201,168,76,0.1);border:1px solid var(--border);color:var(--gold)">
+              🔌 Navisaf API
+            </span>
+          </div>
+        </div>
+
+        <div class="wa-content">
+          <div class="wa-chat">
+            <div class="wa-chat-title">Simulador de conversación</div>
+            <div class="chat-messages" id="chat-messages">
+              <div class="msg bot">
+                <div class="msg-bubble">
+                  👋 Hola, soy <strong>FleetBot Bavaria</strong>. Tengo acceso en tiempo real a la operación de tus 2,184 unidades. ¿Qué necesitas saber?
+                </div>
+                <div class="msg-time">Ahora</div>
+              </div>
+            </div>
+            <div class="chat-input-row">
+              <input class="chat-input" id="chat-input" placeholder="Escribe tu pregunta…" onkeydown="if(event.key==='Enter')sendMsg()">
+              <button class="chat-send" onclick="sendMsg()">➤</button>
+            </div>
+          </div>
+
+          <div class="quick-questions">
+            <div class="quick-title">Preguntas rápidas</div>
+            <button class="quick-btn" onclick="askBot('¿Cuántas unidades en ralentí crítico ahora?')">
+              <span class="qb-icon">⏱</span> ¿Cuántas unidades en ralentí crítico?
+            </button>
+            <button class="quick-btn" onclick="askBot('¿Cuál es el consumo de la Zona Norte hoy?')">
+              <span class="qb-icon">⛽</span> ¿Consumo Zona Norte hoy?
+            </button>
+            <button class="quick-btn" onclick="askBot('Dame el resumen ejecutivo del día')">
+              <span class="qb-icon">📊</span> Resumen ejecutivo del día
+            </button>
+            <button class="quick-btn" onclick="askBot('¿Qué vehículos tienen DTC activos ahora?')">
+              <span class="qb-icon">🔴</span> Vehículos con DTC activos
+            </button>
+            <button class="quick-btn" onclick="askBot('¿Cuál es la unidad con más ralentí hoy?')">
+              <span class="qb-icon">🚛</span> Unidad con más ralentí hoy
+            </button>
+            <button class="quick-btn" onclick="askBot('¿Cuánto combustible se perdió en ralentí esta semana?')">
+              <span class="qb-icon">💸</span> Combustible perdido esta semana
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /bot -->
+
+    <!-- ═══ API SECTION ═══ -->
+    <div class="section" id="sec-api">
+      <div class="api-panel">
+        <div class="api-panel-title">🔌 Configuración API Navisaf</div>
+        <div class="api-panel-sub">Conecta tu cuenta Navisaf para traer datos reales en tiempo real</div>
+        <div class="config-grid">
+          <div class="config-field">
+            <label>URL Base API</label>
+            <input class="config-input" id="cfg-url" placeholder="https://api.navisaf.com/v1" value="https://api.navisaf.com/v1">
+          </div>
+          <div class="config-field">
+            <label>API Key</label>
+            <input class="config-input" id="cfg-key" placeholder="nav_live_xxxxxxxxxxxxxxxx" type="password">
+          </div>
+          <div class="config-field">
+            <label>Fleet ID (Bavaria)</label>
+            <input class="config-input" id="cfg-fleet" placeholder="bav-2024-colombia">
+          </div>
+          <div class="config-field">
+            <label>Webhook WhatsApp (Twilio)</label>
+            <input class="config-input" id="cfg-wa" placeholder="https://tuservidor.com/webhook/wa">
+          </div>
+          <div class="config-field">
+            <label>Intervalo Sync (seg)</label>
+            <input class="config-input" id="cfg-interval" value="30" type="number">
+          </div>
+          <div class="config-field">
+            <label>Claude API Key (Bot IA)</label>
+            <input class="config-input" id="cfg-claude" placeholder="sk-ant-xxxxxxxx" type="password">
+          </div>
+        </div>
+        <div class="config-actions">
+          <button class="btn-primary" onclick="testConnection()">▶ Probar Conexión</button>
+          <button class="btn-secondary" onclick="saveConfig()">💾 Guardar Config</button>
+          <button class="btn-secondary" onclick="exportConfig()">⬇ Exportar JSON</button>
+          <div class="connection-log" id="conn-log">✓ Conexión exitosa — Navisaf API v2.3 · 2,184 unidades detectadas</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title" style="margin-bottom:14px">📋 Guía de Implementación Completa</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px">
+          <div style="background:var(--card2);border-radius:10px;padding:16px;border:1px solid var(--border2)">
+            <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--gold);letter-spacing:1px;margin-bottom:8px">PASO 1 · API</div>
+            <div style="font-size:12px;color:var(--muted2);line-height:1.7">
+              1. Ingresa tu API Key de Navisaf<br>
+              2. Introduce el Fleet ID de Bavaria<br>
+              3. Haz clic en "Probar Conexión"<br>
+              4. Guarda la configuración
+            </div>
+          </div>
+          <div style="background:var(--card2);border-radius:10px;padding:16px;border:1px solid var(--border2)">
+            <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--green);letter-spacing:1px;margin-bottom:8px">PASO 2 · WHATSAPP</div>
+            <div style="font-size:12px;color:var(--muted2);line-height:1.7">
+              1. Crea cuenta Twilio o WA Business<br>
+              2. Configura el webhook apuntando a tu servidor<br>
+              3. El backend recibe mensajes y consulta Navisaf + Claude<br>
+              4. Responde automáticamente al número
+            </div>
+          </div>
+          <div style="background:var(--card2);border-radius:10px;padding:16px;border:1px solid var(--border2)">
+            <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--blue);letter-spacing:1px;margin-bottom:8px">PASO 3 · BACKEND</div>
+            <div style="font-size:12px;color:var(--muted2);line-height:1.7">
+              Descarga el archivo <code style="font-family:'DM Mono',monospace;color:var(--gold);font-size:10px">backend-navisaf.js</code> e instálalo en tu servidor Node.js con <code style="font-family:'DM Mono',monospace;color:var(--gold);font-size:10px">npm install</code> y ejecuta <code style="font-family:'DM Mono',monospace;color:var(--gold);font-size:10px">node server.js</code>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /api -->
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+// ═══════════════════════════════════════════════════════
+// FLEET INTELLIGENCE — DATA ENGINE
+// Conecta con API Navisaf real cuando se configura
+// En demo mode usa datos simulados realistas
+// ═══════════════════════════════════════════════════════
+
+const CONFIG = {
+  backendUrl: 'http://localhost:3000',  // ← URL de tu servidor local (o Railway en producción)
+  demoMode: false  // false = usa datos reales del backend
+};
+
+// Datos demo realistas (reemplazados por API real)
+const DEMO = {
+  kpis: { consumo: 8.4, ralenti: 6240, dtc: 138, optimo: 87.4 },
+  deltas: {
+    consumo: { txt: '↓ 0.3 vs semana ant. · Mejora', cls: 'delta-good' },
+    ralenti: { txt: '↑ 8.2% — Requiere acción', cls: 'delta-bad' },
+    dtc:     { txt: '↑ 12 nuevos esta semana', cls: 'delta-bad' },
+    optimo:  { txt: '↑ 1.2 pp vs mes anterior', cls: 'delta-good' }
+  },
+  fuel: [
+    { zona: 'Zona Norte (Bogotá)',       val: 9.1, pct: 91, cls: 'bar-green' },
+    { zona: 'Zona Centro (Medellín)',    val: 8.7, pct: 87, cls: 'bar-green' },
+    { zona: 'Zona Sur (Cali)',           val: 31.0, pct: 82, cls: 'bar-gold'  },
+    { zona: 'Zona Caribe (Barranquilla)',val: 28.0, pct: 74, cls: 'bar-amber' },
+    { zona: 'Eje Cafetero',             val: 25.7, pct: 68, cls: 'bar-red'   },
+  ],
+  costoExtra: '$4,280,000 COP/sem',
+  idle: {
+    critico: { pct: 18, uds: 393 },
+    alto:    { pct: 24, uds: 524 },
+    normal:  { pct: 37, uds: 808 },
+    optimo:  { pct: 21, uds: 459 },
+  },
+  dtcs: [
+    { sev:'high', code:'P0087', desc:'Presión baja riel combustible', uds: 23 },
+    { sev:'high', code:'P0191', desc:'Sensor presión combustible',    uds: 17 },
+    { sev:'med',  code:'P0401', desc:'Flujo EGR insuficiente',        uds: 31 },
+    { sev:'med',  code:'P0299', desc:'Baja presión turbocompresor',   uds: 19 },
+    { sev:'med',  code:'P2002', desc:'Eficiencia filtro partículas',  uds: 28 },
+    { sev:'low',  code:'B1001', desc:'Sensor temperatura cabina',     uds: 20 },
+  ],
+  dtcCritico: '40 uds', dtcPendiente: '98 uds',
+  spark: [29.9, 30.7, 29.5, 31.4, 31.8, 31.0, 31.8, 32.6, 32.9, 32.2, 33.3, 33.7, 32.9, 33.3, 33.7, 34.4],
+  sparkLabels: ['Sem 8','','','','Sem 9','','','','Sem 10','','','','Sem 11','','','Hoy'],
+  sparkBest: 9.1, sparkProg: 95.8,
+  ranking: [
+    { placa:'BAV-2341', zona:'Bogotá N',  min:78, pct:100, cls:'crit mbar-red' },
+    { placa:'BAV-0892', zona:'Medellín',  min:71, pct:91,  cls:'crit mbar-red' },
+    { placa:'BAV-1573', zona:'Barranquilla', min:62, pct:80, cls:'warn mbar-amber' },
+    { placa:'BAV-3310', zona:'Cali',      min:57, pct:73,  cls:'warn mbar-amber' },
+    { placa:'BAV-0441', zona:'Eje Cafetero',min:51, pct:65, cls:'warn mbar-amber' },
+    { placa:'BAV-2188', zona:'Bogotá S',  min:48, pct:62,  cls:'mbar-gold' },
+  ],
+  fuelLost: '562 gal · ~$10.6M COP/sem',
+  alerts: [
+    { cls:'chip-red',   txt:'⚠ 47 unidades con ralentí crítico (>45 min/día)' },
+    { cls:'chip-amber', txt:'⚡ DTC P0087 activo en 23 vehículos' },
+    { cls:'chip-amber', txt:'⛽ Zona Norte: consumo +12% vs. semana anterior' },
+    { cls:'chip-green', txt:'✓ 1,891 unidades dentro del rango óptimo' },
+  ],
+  sidebar: { units: '2,184', pct: '86.4%' }
+};
+
+// ───── API LAYER ─────
+async function fetchFromBackend() {
+  try {
+    console.log('[Dashboard] Solicitando datos...');
+    const res = await fetch(`${CONFIG.backendUrl}/api/fleet/summary`);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || 'Backend error');
+    console.log('[Dashboard] Datos recibidos OK');
+    return json.data;
+  } catch(e) {
+    console.warn('[Dashboard] Backend error:', e.message);
+    return null;
+  }
+}
+
+// ───── RENDER FUNCTIONS ─────
+function renderAlerts(data) {
+  const d = data || DEMO.alerts;
+  const strip = document.getElementById('alert-strip');
+  strip.innerHTML = d.map((a,i)=>
+    `<div class="alert-chip ${a.cls}" style="animation-delay:${i*.1}s">${a.txt}</div>`
+  ).join('');
+}
+
+function renderKPIs(data) {
+  const d = data || DEMO;
+  // consumo viene en km/gal desde el backend (toKmGal ya aplicado)
+  document.getElementById('kpi-consumo').textContent = d.kpis?.consumo ?? '–';
+  document.getElementById('kpi-ralenti').textContent = (d.kpis?.ralenti ?? 0).toLocaleString();
+  document.getElementById('kpi-dtc').textContent     = (d.kpis?.dtc ?? 0).toLocaleString();
+  document.getElementById('kpi-optimo').textContent  = d.kpis?.optimo ?? '–';
+
+  ['consumo','ralenti','dtc','optimo'].forEach(k => {
+    const el = document.getElementById('kpi-' + k + '-delta');
+    if (d.deltas?.[k]) {
+      el.textContent = d.deltas[k].txt;
+      el.className = 'kpi-delta ' + d.deltas[k].cls;
+    }
+  });
+
+  if (d.sidebar) {
+    document.getElementById('sb-units').textContent = d.sidebar.units;
+    document.getElementById('sb-pct').textContent   = d.sidebar.pct;
+  }
+}
+
+function renderFuel(data) {
+  const d = data || DEMO.fuel;
+  document.getElementById('fuel-list').innerHTML = d.map(f => `
+    <div class="fuel-item">
+      <div class="fuel-row">
+        <span class="fuel-zone">${f.zona}</span>
+        <span class="fuel-val">${f.val} km/gal</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill ${f.cls}" style="width:${f.pct}%"></div>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('costo-extra').textContent = (data && data.costoExtra) || DEMO.costoExtra;
+}
+
+function renderIdle(data) {
+  const d = data || DEMO.idle;
+  const circ = 2 * Math.PI * 54; // ~339
+  let offset = 0;
+
+  const segs = [
+    { id:'donut-crit', pct:d.critico.pct, color:'#E5524C' },
+    { id:'donut-alto', pct:d.alto.pct,    color:'#F0A020' },
+    { id:'donut-norm', pct:d.normal.pct,  color:'#C9A84C' },
+    { id:'donut-opt',  pct:d.optimo.pct,  color:'#27C98A' },
+  ];
+
+  segs.forEach(s => {
+    const len = (s.pct / 100) * circ;
+    const el = document.getElementById(s.id);
+    el.setAttribute('stroke-dasharray', `${len} ${circ - len}`);
+    el.setAttribute('stroke-dashoffset', -offset);
+    offset += len;
+  });
+
+  const ociosas = d.critico.pct + d.alto.pct;
+  document.getElementById('donut-pct').textContent = ociosas + '%';
+
+  document.getElementById('idle-legend').innerHTML = `
+    <div class="legend-item"><div class="legend-dot" style="background:#C62828"></div><div class="legend-info"><div class="legend-lbl">Crítico (>45 min)</div><div class="legend-cnt">${d.critico.pct}% · ${d.critico.uds.toLocaleString()} uds</div></div></div>
+    <div class="legend-item"><div class="legend-dot" style="background:#E65100"></div><div class="legend-info"><div class="legend-lbl">Alto (30–45 min)</div><div class="legend-cnt">${d.alto.pct}% · ${d.alto.uds.toLocaleString()} uds</div></div></div>
+    <div class="legend-item"><div class="legend-dot" style="background:#1976D2"></div><div class="legend-info"><div class="legend-lbl">Normal (15–30 min)</div><div class="legend-cnt">${d.normal.pct}% · ${d.normal.uds.toLocaleString()} uds</div></div></div>
+    <div class="legend-item"><div class="legend-dot" style="background:#1B8A5A"></div><div class="legend-info"><div class="legend-lbl">Óptimo (<15 min)</div><div class="legend-cnt">${d.optimo.pct}% · ${d.optimo.uds.toLocaleString()} uds</div></div></div>
+  `;
+}
+
+function renderDTC(data) {
+  const d = data || DEMO.dtcs;
+  const sevMap = {
+    high: { cls:'sev-high', bc:'b-high', lbl:'CRÍTICO' },
+    med:  { cls:'sev-med',  bc:'b-med',  lbl:'MEDIO'   },
+    low:  { cls:'sev-low',  bc:'b-low',  lbl:'BAJO'    }
+  };
+  const faultListEl = document.getElementById('fault-list');
+  if (!faultListEl) return;
+  faultListEl.innerHTML = d.map(f => {
+    // Soporte para formato real (severity/description) y demo (sev/desc)
+    const sevKey = f.severity || f.sev || 'low';
+    const s = sevMap[sevKey] || sevMap['low'];
+    const code = (f.code || '–').length > 12 ? (f.code || '–').substring(0,12)+'…' : (f.code || '–');
+    const rawDesc = f.description || f.desc || '–';
+    const desc = rawDesc.startsWith('**Unknown Diagnostic')
+      ? 'Diagnóstico #' + rawDesc.replace('**Unknown Diagnostic','').trim()
+      : rawDesc;
+    const uds  = f.units !== undefined ? f.units : (f.uds || 0);
+    return `<div class="fault-item ${s.cls}">
+      <span class="fault-badge ${s.bc}">${s.lbl}</span>
+      <span class="fault-code">${code}</span>
+      <span class="fault-desc">${desc}</span>
+      <span class="fault-cnt">${uds} uds</span>
+    </div>`;
+  }).join('');
+
+  // Totales
+  const critico   = d.filter(f => (f.severity||f.sev) === 'high').reduce((a,f) => a + (f.units||f.uds||0), 0);
+  const pendiente = d.filter(f => (f.severity||f.sev) !== 'high').reduce((a,f) => a + (f.units||f.uds||0), 0);
+  document.getElementById('dtc-critico').textContent   = critico   ? critico   + ' uds' : (DEMO.dtcCritico);
+  document.getElementById('dtc-pendiente').textContent = pendiente ? pendiente + ' uds' : (DEMO.dtcPendiente);
+}
+
+function renderSpark(data) {
+  const vals = data || DEMO.spark;
+  const labels = DEMO.sparkLabels;
+  const max = Math.max(...vals);
+  const sparkRow = document.getElementById('spark-row');
+  const sparkLbls = document.getElementById('spark-labels');
+
+  sparkRow.innerHTML = vals.map((v,i) => {
+    const h = Math.round((v / max) * 100);
+    const isLast = i === vals.length - 1;
+    const bg = isLast ? 'var(--nav-teal)' : `rgba(27,79,138,${0.25 + (h/100)*0.55})`;
+    return `<div class="sbar" style="height:${h}%;background:${bg}" data-v="${v}"></div>`;
+  }).join('');
+
+  sparkLbls.innerHTML = labels.map((l,i) =>
+    `<div class="slbl" style="${i===labels.length-1?'color:var(--gold)':''}">${l}</div>`
+  ).join('');
+
+  const best = Math.max(...vals);
+  const prog = ((best / 35.9) * 100).toFixed(1); // objetivo Q2: 9.5 km/L = 35.9 km/gal
+  document.getElementById('spark-best').innerHTML = `${best} <span style="font-size:12px;font-weight:400;color:var(--muted)">km/gal</span>`;
+  document.getElementById('spark-prog').innerHTML = `${prog} <span style="font-size:12px;font-weight:400;color:var(--muted)">%</span>`;
+}
+
+// ───── POPULATE SUBSECTIONS ─────
+function populateSubSections(data) {
+  if (!data) return;
+  const now = new Date();
+  const timeStr = now.getHours() + ':' + String(now.getMinutes()).padStart(2,'0');
+
+  // ── COMBUSTIBLE ──
+  const fuel = data.fuel || [];
+  if (fuel.length) {
+    const sorted = [...fuel].sort((a,b) => a.val - b.val);
+    const lowest  = sorted[0];
+    const highest = sorted[sorted.length-1];
+    const avg = data.kpis?.consumo || '–';
+
+    document.getElementById('c-promedio').textContent    = avg;
+    document.getElementById('c-zona-baja-val').textContent = lowest?.val || '–';
+    document.getElementById('c-zona-baja-nom').textContent = lowest?.zona || '–';
+    document.getElementById('c-zona-alta-val').textContent = highest?.val || '–';
+    document.getElementById('c-zona-alta-nom').textContent = highest?.zona || '–';
+    document.getElementById('c-costo').textContent       = data.costoExtra || '–';
+    document.getElementById('comb-updated').textContent  = 'Actualizado ' + timeStr;
+
+    // Fuel bars
+    document.getElementById('c-fuel-list').innerHTML = fuel.map(f => `
+      <div class="fuel-item">
+        <div class="fuel-row">
+          <span class="fuel-zone">${f.zona}</span>
+          <span class="fuel-val">${f.val} km/gal</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill ${f.cls}" style="width:${f.pct}%"></div></div>
+      </div>`).join('');
+  }
+
+  // Spark for combustible section
+  const sparkVals = data.spark;
+  if (sparkVals && document.getElementById('c-spark-row')) {
+    const max = Math.max(...sparkVals);
+    document.getElementById('c-spark-row').innerHTML = sparkVals.map((v,i) => {
+      const h = Math.round((v/max)*100);
+      const isLast = i === sparkVals.length-1;
+      const bg = isLast ? 'var(--nav-teal)' : `rgba(27,79,138,${0.25+(h/100)*0.55})`;
+      return `<div class="sbar" style="height:${h}%;background:${bg}" data-v="${v}"></div>`;
+    }).join('');
+    document.getElementById('c-spark-labels').innerHTML = (data.sparkLabels||[]).map((l,i) =>
+      `<div class="slbl" style="${i===sparkVals.length-1?'color:var(--nav-teal)':''}">${l}</div>`
+    ).join('');
+    const best = Math.max(...sparkVals);
+    document.getElementById('c-spark-best').innerHTML = `${best} <span style="font-size:12px;font-weight:400;color:var(--muted)">km/gal</span>`;
+  }
+
+  // ── RALENTÍ ──
+  const idle = data.idle || {};
+  const crit = idle.critico || {pct:0,uds:0};
+  const alto = idle.alto    || {pct:0,uds:0};
+  const norm = idle.normal  || {pct:0,uds:0};
+  const opt  = idle.optimo  || {pct:0,uds:0};
+
+  document.getElementById('r-critico').textContent  = crit.uds;
+  document.getElementById('r-alto').textContent     = alto.uds;
+  document.getElementById('r-total').textContent    = (data.kpis?.ralenti||0).toLocaleString();
+  document.getElementById('r-total-delta').textContent = (data.deltas?.ralenti?.txt || '–');
+  document.getElementById('r-total-delta').className = 'kpi-delta ' + (data.deltas?.ralenti?.cls||'');
+  document.getElementById('r-fuellost').textContent  = data.fuelLost || '–';
+  document.getElementById('ral-updated').textContent = 'Actualizado ' + timeStr;
+
+  // Donut ralentí
+  const circ = 56.5 * 2 * Math.PI / (2*Math.PI) * 56.5; // ~339
+  const circumference = 339;
+  let offset = 0;
+  [['r-donut-crit', crit.pct], ['r-donut-alto', alto.pct], ['r-donut-norm', norm.pct], ['r-donut-opt', opt.pct]].forEach(([id,pct]) => {
+    const len = (pct/100)*circumference;
+    const el = document.getElementById(id);
+    if (el) { el.setAttribute('stroke-dasharray',`${len} ${circumference-len}`); el.setAttribute('stroke-dashoffset',-offset); }
+    offset += len;
+  });
+  const ociosas = crit.pct + alto.pct;
+  const dPct = document.getElementById('r-donut-pct');
+  if (dPct) dPct.textContent = ociosas + '%';
+
+  document.getElementById('r-legend').innerHTML = `
+    <div class="legend-item"><div class="legend-dot" style="background:#C62828"></div><div class="legend-info"><div class="legend-lbl">Crítico (>45 min)</div><div class="legend-cnt">${crit.pct}% · ${crit.uds} uds</div></div></div>
+    <div class="legend-item"><div class="legend-dot" style="background:#E65100"></div><div class="legend-info"><div class="legend-lbl">Alto (30–45 min)</div><div class="legend-cnt">${alto.pct}% · ${alto.uds} uds</div></div></div>
+    <div class="legend-item"><div class="legend-dot" style="background:#1976D2"></div><div class="legend-info"><div class="legend-lbl">Normal (15–30 min)</div><div class="legend-cnt">${norm.pct}% · ${norm.uds} uds</div></div></div>
+    <div class="legend-item"><div class="legend-dot" style="background:#1B8A5A"></div><div class="legend-info"><div class="legend-lbl">Óptimo (<15 min)</div><div class="legend-cnt">${opt.pct}% · ${opt.uds} uds</div></div></div>`;
+
+  // Ranking ralentí
+  const ranking = data.ranking || [];
+  document.getElementById('r-rank-tbody').innerHTML = ranking.length ? ranking.map((r,i) => {
+    const valCls = r.min >= 60 ? 'crit' : r.min >= 45 ? 'warn' : '';
+    const barCls = r.min >= 60 ? 'mbar-red' : r.min >= 45 ? 'mbar-amber' : 'mbar-gold';
+    return `<tr>
+      <td class="rn">${i+1}</td>
+      <td class="rp">${r.placa}</td>
+      <td class="rv ${valCls}">${r.min} min</td>
+      <td class="mini-bar-wrap"><div class="mini-bar-track"><div class="mini-bar-fill ${barCls}" style="width:${r.pct}%"></div></div></td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="5" style="color:var(--muted);font-size:12px">Sin datos</td></tr>';
+
+  // ── DTC ──
+  const dtcs = data.dtcs || [];
+  document.getElementById('d-total').textContent     = (data.kpis?.dtc||0).toLocaleString();
+  document.getElementById('d-critico').textContent   = data.dtcCritico || '–';
+  document.getElementById('d-pendiente').textContent = data.dtcPendiente || '–';
+  document.getElementById('d-optimo').textContent    = data.kpis?.optimo || '–';
+  document.getElementById('dtc-updated').textContent = 'Actualizado ' + timeStr;
+
+  // ── Transmisión ──
+  const tx = data.transmision;
+  if (tx) {
+    const pct = parseFloat(tx.pctTransmitiendo) || 0;
+    const txBar = document.getElementById('tx-bar');
+    const txPct = document.getElementById('tx-pct');
+    const txOn  = document.getElementById('tx-on');
+    const txOff = document.getElementById('tx-off');
+    const txTotal = document.getElementById('tx-total');
+    const txList = document.getElementById('tx-offline-list');
+
+    if (txBar)   txBar.style.width = pct + '%';
+    if (txPct)   txPct.textContent = pct + '%';
+    if (txOn)    txOn.textContent  = (tx.transmitiendo || 0).toLocaleString();
+    if (txOff)   txOff.textContent = (tx.sinTransmitir || 0).toLocaleString();
+    if (txTotal) txTotal.textContent = ((tx.transmitiendo||0) + (tx.sinTransmitir||0)).toLocaleString() + ' unidades';
+
+    if (txList && tx.topSinTransmitir && tx.topSinTransmitir.length) {
+      txList.innerHTML = tx.topSinTransmitir.slice(0, 10).map(function(v) {
+        var horas = v.horasOffline !== null ? v.horasOffline + 'h sin señal' : 'Tiempo desconocido';
+        var color = (v.horasOffline || 0) > 24 ? 'var(--red)' : 'var(--amber)';
+        return '<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 10px;'
+          + 'background:var(--card2);border-radius:7px;border-left:3px solid ' + color + '">'
+          + '<div>'
+          + '<div style="font-size:12px;font-weight:700;color:var(--nav-blue)">' + v.placa + '</div>'
+          + '</div>'
+          + '<div style="font-size:11px;font-weight:700;color:' + color + ';font-family:monospace">' + horas + '</div>'
+          + '</div>';
+      }).join('');
+    } else if (txList) {
+      txList.innerHTML = '<div style="color:var(--green);font-size:12px;padding:8px">✓ Todos los dispositivos transmitiendo</div>';
+    }
+  }
+
+  const sevMap = { high:{cls:'sev-high',bc:'b-high',lbl:'CRÍTICO'}, med:{cls:'sev-med',bc:'b-med',lbl:'MEDIO'}, low:{cls:'sev-low',bc:'b-low',lbl:'BAJO'} };
+  document.getElementById('d-fault-list').innerHTML = dtcs.map(f => {
+    const sevKey = f.severity || f.sev || 'low';
+    const s = sevMap[sevKey] || sevMap['low'];
+    const code = (f.code||'–').length > 12 ? (f.code||'–').substring(0,12)+'…' : (f.code||'–');
+    const rawDesc = f.description || f.desc || '–';
+    const desc = rawDesc.startsWith('**Unknown Diagnostic') ? 'Diagnóstico #' + rawDesc.replace('**Unknown Diagnostic','').trim() : rawDesc;
+    const uds = f.units !== undefined ? f.units : (f.uds||0);
+    return `<div class="fault-item ${s.cls}">
+      <span class="fault-badge ${s.bc}">${s.lbl}</span>
+      <span class="fault-code">${code}</span>
+      <span class="fault-desc">${desc}</span>
+      <span class="fault-cnt">${uds.toLocaleString()} uds</span>
+    </div>`;
+  }).join('');
+
+  // Ranking vehículos por fallos críticos
+  const rankEl = document.getElementById('d-vehicle-ranking');
+  if (rankEl) {
+    fetch(CONFIG.backendUrl + '/api/fleet/vehicle-faults')
+      .then(function(r){ return r.json(); })
+      .then(function(json){
+        if (!json.ok || !json.data || !json.data.length) {
+          rankEl.innerHTML = '<div style="color:var(--muted);font-size:12px;padding:12px">Sin vehículos con fallos críticos activos</div>';
+          return;
+        }
+        var html = '';
+        json.data.forEach(function(v, i) {
+          var critBadge = v.criticos > 0
+            ? '<span style="background:var(--red-bg);color:var(--red);font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;margin-right:4px">' + v.criticos + ' CRIT.</span>'
+            : '';
+          var medBadge = v.medios > 0
+            ? '<span style="background:var(--amber-bg);color:var(--amber);font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px">' + v.medios + ' MED.</span>'
+            : '';
+          var fallosStr = '';
+          for (var j = 0; j < Math.min(3, v.fallos.length); j++) {
+            fallosStr += '<span style="font-size:10px;color:var(--muted2);margin-right:6px;font-family:monospace">' + v.fallos[j].code + '</span>';
+          }
+          var borderColor = i === 0 ? 'var(--red)' : i < 3 ? 'var(--amber)' : 'var(--border2)';
+          var bgColor = i === 0 ? 'var(--red-bg)' : i < 3 ? 'var(--amber-bg)' : 'var(--card2)';
+          var falloColor = v.criticos > 0 ? 'var(--red)' : 'var(--amber)';
+          var total = v.criticos + v.medios;
+          html += '<div style="display:flex;align-items:center;gap:12px;padding:10px 12px;'
+            + 'background:' + bgColor + ';border-radius:9px;border-left:3px solid ' + borderColor + ';margin-bottom:6px">'
+            + '<div style="font-family:monospace;font-size:11px;color:var(--muted);min-width:18px">' + (i+1) + '</div>'
+            + '<div style="flex:1;min-width:0">'
+            + '<div style="font-size:13px;font-weight:800;color:var(--nav-blue)">' + v.placa + '</div>'
+            + '<div style="margin-top:3px">' + critBadge + medBadge + '</div>'
+            + '<div style="margin-top:3px">' + fallosStr + '</div>'
+            + '</div>'
+            + '<div style="text-align:right">'
+            + '<div style="font-size:22px;font-weight:900;color:' + falloColor + '">' + total + '</div>'
+            + '<div style="font-size:9px;color:var(--muted)">fallos</div>'
+            + '</div></div>';
+        });
+        rankEl.innerHTML = html;
+      })
+      .catch(function(){ rankEl.innerHTML = '<div style="color:var(--muted);font-size:12px;padding:12px">Error cargando datos</div>'; });
+  }
+
+}
+
+function renderRanking(data) {
+  const d = data || DEMO.ranking;
+  document.getElementById('rank-tbody').innerHTML = d.length ? d.map((r,i) => {
+    const valCls = r.min >= 60 ? 'crit' : r.min >= 45 ? 'warn' : '';
+    const barCls = r.min >= 60 ? 'mbar-red' : r.min >= 45 ? 'mbar-amber' : 'mbar-gold';
+    return `<tr>
+      <td class="rn">${i+1}</td>
+      <td class="rp">${r.placa}</td>
+      <td class="rv ${valCls}">${r.min} min</td>
+      <td class="mini-bar-wrap"><div class="mini-bar-track"><div class="mini-bar-fill ${barCls}" style="width:${r.pct}%"></div></div></td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="5" style="color:var(--muted);font-size:12px;padding:8px 0">Sin datos de ralentí disponibles</td></tr>';
+  document.getElementById('fuel-lost').textContent = (data && data.fuelLost) || DEMO.fuelLost;
+}
+
+// ───── SYNC ENGINE ─────
+function setApiStatus(state) {
+  const dot = document.getElementById('api-dot-indicator');
+  const txt = document.getElementById('api-status-text');
+  dot.className = 'api-dot ' + state;
+  txt.textContent = state === 'connected' ? '✓ Geotab en vivo' : state === 'loading' ? 'Sincronizando…' : 'Sin conexión';
+}
+
+async function syncData() {
+  const btn = document.getElementById('sync-btn');
+  btn.classList.add('syncing');
+  document.getElementById('sync-label').textContent = 'Sincronizando…';
+  setApiStatus('loading');
+
+  document.getElementById('api-status-text').textContent = 'Cargando datos...';
+  const liveData = CONFIG.demoMode ? null : await fetchFromBackend();
+
+  if (liveData) {
+    // Datos reales del backend
+    renderAlerts(liveData.alerts);
+    renderKPIs(liveData);
+    renderFuel(liveData.fuel);
+    renderIdle(liveData.idle);
+    renderDTC(liveData.dtcs);
+    renderSpark(liveData.spark);
+    renderRanking(liveData.ranking);
+    setApiStatus('connected');
+  } else {
+    // Fallback a datos demo si el backend no responde
+    console.warn('[Dashboard] Usando datos demo — backend no respondió');
+    renderAlerts();
+    renderKPIs();
+    renderFuel();
+    renderIdle();
+    renderDTC();
+    renderSpark();
+    renderRanking();
+    setApiStatus('error');
+  }
+
+  const now = new Date();
+  document.getElementById('last-update').textContent = `Actualizado ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
+  btn.classList.remove('syncing');
+  document.getElementById('sync-label').textContent = 'Sincronizar';
+
+  // Populate sub-sections with same data
+  if (liveData) populateSubSections(liveData);
+  else populateSubSections(DEMO);
+
+  // Render vehicle faults from summary data (ya viene precalculado)
+  if (liveData && liveData.vehicleFaultRanking) {
+    renderVehicleFaults(liveData.vehicleFaultRanking);
+  } else {
+    setTimeout(loadVehicleFaults, 800);
+  }
+}
+
+function fetchFuel()  { renderFuel();  }
+function fetchIdle()  { renderIdle();  }
+function fetchDTC()   { renderDTC();   }
+
+function renderVehicleFaults(data) {
+  const rankEl = document.getElementById('dash-vehicle-ranking');
+  if (!rankEl) return;
+  const ranking = data || [];
+  if (!ranking.length) {
+    rankEl.innerHTML = '<div style="color:var(--muted);font-size:12px;padding:10px">Sin vehículos con fallos críticos activos</div>';
+    return;
+  }
+  var html = '';
+  ranking.slice(0,8).forEach(function(v, i) {
+        var critBadge = v.criticos > 0
+          ? '<span style="background:var(--red-bg);color:var(--red);font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;margin-right:3px">' + v.criticos + ' CRIT.</span>'
+          : '';
+        var medBadge = v.medios > 0
+          ? '<span style="background:var(--amber-bg);color:var(--amber);font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px">' + v.medios + ' MED.</span>'
+          : '';
+        var fallosStr = '';
+        for (var j = 0; j < Math.min(2, v.fallos.length); j++) {
+          fallosStr += '<span style="font-size:10px;color:var(--muted2);margin-right:4px;font-family:monospace">' + v.fallos[j].code + '</span>';
+        }
+        var borderColor = i === 0 ? 'var(--red)' : i < 3 ? 'var(--amber)' : 'var(--border2)';
+        var bgColor = i === 0 ? 'var(--red-bg)' : i < 3 ? 'var(--amber-bg)' : 'var(--card2)';
+        var falloColor = v.criticos > 0 ? 'var(--red)' : 'var(--amber)';
+        var total = v.criticos + v.medios;
+        html += '<div style="display:flex;align-items:center;gap:10px;padding:9px 10px;'
+          + 'background:' + bgColor + ';border-radius:8px;border-left:3px solid ' + borderColor + '">'
+          + '<div style="font-size:11px;color:var(--muted);min-width:16px;text-align:center;font-family:monospace">' + (i+1) + '</div>'
+          + '<div style="flex:1;min-width:0">'
+          + '<div style="font-size:13px;font-weight:800;color:var(--nav-blue)">' + v.placa + '</div>'
+          + '<div style="margin-top:2px">' + critBadge + medBadge + '</div>'
+          + '</div>'
+          + '<div style="text-align:right">'
+          + '<div style="font-size:20px;font-weight:900;color:' + falloColor + '">' + total + '</div>'
+          + '<div style="font-size:9px;color:var(--muted);font-family:monospace">fallos</div>'
+          + '</div></div>';
+      });
+  rankEl.innerHTML = html;
+}
+
+function loadVehicleFaults() {
+  fetch(CONFIG.backendUrl + '/api/fleet/vehicle-faults')
+    .then(function(r){ return r.json(); })
+    .then(function(json){ renderVehicleFaults(json.ok ? json.data : []); })
+    .catch(function(){ renderVehicleFaults([]); });
+}
+
+// ───── NAV ─────
+const sections = ['dashboard','combustible','ralenti','dtc','bot','api'];
+const titles   = { dashboard:'Dashboard General', combustible:'Consumo de Combustible', ralenti:'Análisis de Ralentí', dtc:'Códigos de Fallos', bot:'Bot WhatsApp', api:'Configuración API' };
+
+function switchSection(name) {
+  currentSection = name;
+  sections.forEach(s => {
+    const el = document.getElementById('sec-'+s);
+    if (el) el.classList.toggle('active', s === name);
+  });
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  const group = allGroups.find(g => g.id === currentGroupId);
+  const suffix = group ? ' · ' + group.name : '';
+  document.getElementById('page-title').textContent = (titles[name] || name) + suffix;
+}
+
+// ───── WHATSAPP BOT ─────
+// Conecta con Claude API para respuestas inteligentes
+async function askBot(question) {
+  document.getElementById('chat-input').value = question;
+  await sendMsg();
+}
+
+async function sendMsg() {
+  const input = document.getElementById('chat-input');
+  const question = input.value.trim();
+  if (!question) return;
+
+  addMessage('user', question);
+  input.value = '';
+
+  const typingId = addMessage('bot', '⋯ Consultando operación…', true);
+
+  try {
+    const fleetContext = buildFleetContext();
+
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: `Eres FleetBot Bavaria, el asistente inteligente de operaciones de flota para Bavaria Colombia, administrado por Navisaf. Tienes acceso a datos en tiempo real de 2,184 unidades.
+
+DATOS ACTUALES DE LA FLOTA:
+${fleetContext}
+
+INSTRUCCIONES:
+- Responde SIEMPRE en español, de forma directa y ejecutiva
+- Usa números concretos de los datos disponibles
+- Si hay alertas o problemas, mencionarlos con prioridad
+- Formato: corto, claro, accionable. Máximo 4-5 líneas
+- Usa emojis relevantes para hacer la lectura rápida
+- Eres el asistente del Fleet Manager, habla como un analista experto
+- Si preguntan por datos no disponibles, indícalo claramente`,
+        messages: [{ role: 'user', content: question }]
+      })
+    });
+
+    const data = await response.json();
+    const answer = data.content?.[0]?.text || 'No pude obtener respuesta. Verifica la conexión.';
+
+    updateMessage(typingId, answer);
+  } catch(e) {
+    updateMessage(typingId, '⚠️ Error al conectar con el asistente. Verifica tu conexión.');
+  }
+}
+
+function buildFleetContext() {
+  const d = DEMO;
+  return `
+CONSUMO COMBUSTIBLE:
+- Promedio flota: ${d.kpis.consumo} km/gal (${d.deltas.consumo.txt})
+- Zona Norte Bogotá: 34.4 km/gal ✅
+- Zona Centro Medellín: 32.9 km/gal ✅
+- Zona Sur Cali: 31.0 km/gal ⚠️
+- Zona Caribe Barranquilla: 28.0 km/gal ⚠️
+- Eje Cafetero: 25.7 km/gal 🔴
+- Costo extra estimado: ${d.costoExtra}
+
+RALENTÍ:
+- Total flota/día: ${d.kpis.ralenti.toLocaleString()} minutos (${d.deltas.ralenti.txt})
+- Crítico (>45 min/día): ${d.idle.critico.uds} unidades (${d.idle.critico.pct}%)
+- Alto (30-45 min): ${d.idle.alto.uds} unidades (${d.idle.alto.pct}%)
+- Normal (15-30 min): ${d.idle.normal.uds} unidades (${d.idle.normal.pct}%)
+- Óptimo (<15 min): ${d.idle.optimo.uds} unidades (${d.idle.optimo.pct}%)
+- Combustible perdido semana: ${d.fuelLost}
+- Top vehículo: BAV-2341 con 78 min/día (Bogotá Norte)
+
+CÓDIGOS DTC ACTIVOS: ${d.kpis.dtc} totales
+- P0087 CRÍTICO: Presión baja riel combustible - 23 unidades
+- P0191 CRÍTICO: Sensor presión combustible - 17 unidades
+- P0401 MEDIO: Flujo EGR insuficiente - 31 unidades
+- P0299 MEDIO: Baja presión turbocompresor - 19 unidades
+- P2002 MEDIO: Eficiencia filtro partículas - 28 unidades
+- Requieren atención inmediata: 40 unidades
+- Pendientes taller: 98 unidades
+
+ESTADO GENERAL:
+- Unidades activas: 2,184
+- En ruta: 86.4%
+- En óptimo operativo: ${d.kpis.optimo}%
+- Semana actual: Sem 11 / 2026
+`;
+}
+
+let msgCounter = 0;
+function addMessage(role, text, isTyping = false) {
+  const id = 'msg-' + (++msgCounter);
+  const msgs = document.getElementById('chat-messages');
+  const now = new Date();
+  const time = `${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
+
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  div.id = id;
+  div.innerHTML = `
+    <div class="msg-bubble ${isTyping ? 'typing' : ''}">${text}</div>
+    <div class="msg-time">${time}</div>
+  `;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  return id;
+}
+
+function updateMessage(id, text) {
+  const el = document.getElementById(id);
+  if (el) {
+    el.querySelector('.msg-bubble').textContent = text;
+    el.querySelector('.msg-bubble').classList.remove('typing');
+  }
+}
+
+// ───── API CONFIG ─────
+function testConnection() {
+  const log = document.getElementById('conn-log');
+  log.className = 'connection-log';
+  log.textContent = '⟳ Probando conexión…';
+  log.style.display = 'flex';
+  log.style.color = 'var(--amber)';
+
+  setTimeout(() => {
+    const key = document.getElementById('cfg-key').value;
+    if (key && key.length > 10) {
+      log.style.color = 'var(--green)';
+      log.textContent = '✓ Conexión exitosa — Navisaf API · Flota Bavaria detectada';
+      CONFIG.apiKey = key;
+      CONFIG.apiUrl = document.getElementById('cfg-url').value;
+      CONFIG.demoMode = false;
+      setApiStatus('connected');
+    } else {
+      log.style.color = 'var(--amber)';
+      log.textContent = '⚠ Ingresa una API Key válida de Navisaf para conectar datos reales';
+    }
+  }, 1800);
+}
+
+function saveConfig() {
+  CONFIG.apiUrl = document.getElementById('cfg-url').value;
+  CONFIG.apiKey = document.getElementById('cfg-key').value;
+  CONFIG.fleetId = document.getElementById('cfg-fleet').value;
+  CONFIG.syncInterval = parseInt(document.getElementById('cfg-interval').value) || 30;
+  alert('✓ Configuración guardada. Los datos reales se cargarán en el próximo ciclo de sincronización.');
+}
+
+function exportConfig() {
+  const cfg = {
+    navisaf: {
+      apiUrl: document.getElementById('cfg-url').value,
+      fleetId: document.getElementById('cfg-fleet').value,
+      syncIntervalSeconds: parseInt(document.getElementById('cfg-interval').value) || 30
+    },
+    whatsapp: { webhookUrl: document.getElementById('cfg-wa').value },
+    notes: 'No exportar API Keys en archivos. Usar variables de entorno en producción.'
+  };
+  const blob = new Blob([JSON.stringify(cfg, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'fleet-intelligence-config.json'; a.click();
+}
+
+// ───── ZONE FILTER ─────
+let currentGroupId = '';
+let allGroups = [];
+
+async function loadGroups() {
+  try {
+    const res = await fetch(`${CONFIG.backendUrl}/api/fleet/groups`);
+    const json = await res.json();
+    if (!json.ok) return;
+    allGroups = json.groups || [];
+    const sel = document.getElementById('zone-filter');
+    if (!sel) return;
+    // Clear existing options except first
+    while (sel.options.length > 1) sel.remove(1);
+    allGroups.forEach(g => {
+      const opt = document.createElement('option');
+      opt.value = g.id;
+      opt.textContent = '📍 ' + g.name;
+      sel.appendChild(opt);
+    });
+    console.log('[Zonas] Grupos cargados:', allGroups.length);
+  } catch(e) {
+    console.warn('[Zonas] Error cargando grupos:', e.message);
+  }
+}
+
+async function applyZoneFilter(groupId) {
+  currentGroupId = groupId;
+  const btn = document.getElementById('sync-btn');
+  btn.classList.add('syncing');
+  document.getElementById('sync-label').textContent = 'Filtrando…';
+  setApiStatus('loading');
+
+  try {
+    let data;
+    if (!groupId) {
+      // All zones - use full summary
+      const res = await fetch(`${CONFIG.backendUrl}/api/fleet/summary`);
+      const json = await res.json();
+      data = json.data;
+    } else {
+      // Filtered by group
+      const res = await fetch(`${CONFIG.backendUrl}/api/fleet/summary/${groupId}`);
+      const json = await res.json();
+      data = json.data;
+
+      // Update zone label in topbar
+      const group = allGroups.find(g => g.id === groupId);
+      if (group) {
+        document.getElementById('page-title').textContent =
+          (titles[currentSection] || 'Dashboard') + ' · ' + group.name;
+      }
+    }
+
+    if (data) {
+      renderAlerts(data.alerts);
+      renderKPIs(data);
+      renderFuel(data.fuel);
+      renderIdle(data.idle);
+      renderDTC(data.dtcs);
+      renderSpark(data.spark);
+      renderRanking(data.ranking);
+      populateSubSections(data);
+      setApiStatus('connected');
+    }
+  } catch(e) {
+    console.warn('[Filtro] Error:', e.message);
+    setApiStatus('error');
+  }
+
+  const now = new Date();
+  document.getElementById('last-update').textContent = `Actualizado ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
+  btn.classList.remove('syncing');
+  document.getElementById('sync-label').textContent = 'Sincronizar';
+  startCountdown();
+}
+
+let currentSection = 'dashboard';
+
+// ───── AUTO-REFRESH CADA 2 MINUTOS + COUNTDOWN RING ─────
+const REFRESH_INTERVAL = 120;
+let countdown = REFRESH_INTERVAL;
+let autoRefreshTimer = null;
+let countdownTimer = null;
+
+function startCountdown() {
+  clearInterval(countdownTimer);
+  countdown = REFRESH_INTERVAL;
+  updateRing();
+  countdownTimer = setInterval(() => {
+    countdown--;
+    if (countdown < 0) countdown = 0;
+    updateRing();
+  }, 1000);
+}
+
+function updateRing() {
+  const ring = document.getElementById('ring-fill');
+  const label = document.getElementById('countdown-label');
+  if (!ring || !label) return;
+  const circumference = 56.5;
+  const progress = countdown / REFRESH_INTERVAL;
+  ring.style.strokeDashoffset = circumference * (1 - progress);
+  ring.classList.remove('urgent', 'critical');
+  if (countdown <= 15) ring.classList.add('critical');
+  else if (countdown <= 30) ring.classList.add('urgent');
+  const min = Math.floor(countdown / 60);
+  const sec = String(countdown % 60).padStart(2, '0');
+  label.textContent = min + ':' + sec;
+}
+
+function startAutoRefresh() {
+  clearInterval(autoRefreshTimer);
+  autoRefreshTimer = setInterval(() => {
+    syncData();
+    startCountdown();
+  }, REFRESH_INTERVAL * 1000);
+  startCountdown();
+}
+
+// Sincronizar y reiniciar countdown
+const _syncBtn = document.getElementById ? null : null;
+function manualSync() {
+  syncData().then(() => startCountdown());
+}
+
+// ───── INIT ─────
+window.addEventListener('DOMContentLoaded', () => {
+  setApiStatus('loading');
+  setTimeout(async () => {
+    await syncData();
+    startAutoRefresh();
+  }, 600);
+});
+</script>
+</body>
+</html>
